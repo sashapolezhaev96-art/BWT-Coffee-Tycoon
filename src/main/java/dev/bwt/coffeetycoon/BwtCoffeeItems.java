@@ -1,6 +1,8 @@
 package dev.bwt.coffeetycoon;
 
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.minecraft.block.Block;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
 import net.minecraft.registry.Registries;
@@ -18,6 +20,7 @@ public final class BwtCoffeeItems {
     public static final Item BWT_ESPRESSO = register("bwt_espresso", Item::new, new Item.Settings().maxCount(16));
     public static final Item BWT_LATTE = register("bwt_latte", Item::new, new Item.Settings().maxCount(16));
     public static final Item BWT_MOCHA = register("bwt_mocha", Item::new, new Item.Settings().maxCount(16));
+    public static final Block ESPRESSO_MACHINE = registerBlock("espresso_machine");
 
     private BwtCoffeeItems() {}
 
@@ -25,6 +28,17 @@ public final class BwtCoffeeItems {
         Identifier id = Identifier.of(BwtCoffeeTycoon.MOD_ID, name);
         RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, id);
         return Registry.register(Registries.ITEM, key, factory.apply(settings.registryKey(key)));
+    }
+
+    private static Block registerBlock(String name) {
+        Identifier id = Identifier.of(BwtCoffeeTycoon.MOD_ID, name);
+        RegistryKey<Block> blockKey = RegistryKey.of(RegistryKeys.BLOCK, id);
+        Block block = Registry.register(Registries.BLOCK, blockKey,
+                new EspressoMachineBlock(Block.Settings.create().strength(2.5f).registryKey(blockKey)));
+        RegistryKey<Item> itemKey = RegistryKey.of(RegistryKeys.ITEM, id);
+        Registry.register(Registries.ITEM, itemKey,
+                new BlockItem(block, new Item.Settings().registryKey(itemKey)));
+        return block;
     }
 
     public static void initialize() {
@@ -35,6 +49,7 @@ public final class BwtCoffeeItems {
             entries.add(BWT_ESPRESSO);
             entries.add(BWT_LATTE);
             entries.add(BWT_MOCHA);
+            entries.add(ESPRESSO_MACHINE);
         });
     }
 }
