@@ -9,6 +9,7 @@ public final class BwtCoffeeClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientPlayNetworking.registerGlobalReceiver(MachinePayloads.OpenMachineS2C.ID, (payload, context) ->
-                MinecraftClient.getInstance().setScreen(new CoffeeMachineScreen(payload.pos())));
+                context.client().execute(() ->
+                        MinecraftClient.getInstance().setScreen(new CoffeeMachineScreen(payload.pos()))));
     }
 }
