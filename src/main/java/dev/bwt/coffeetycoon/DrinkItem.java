@@ -12,7 +12,7 @@ import net.minecraft.world.World;
 
 public final class DrinkItem extends Item {
     public DrinkItem(Settings settings) {
-        super(settings.maxCount(16).useRemainder(new ItemStack(net.minecraft.item.Items.GLASS_BOTTLE)));
+        super(settings.maxCount(16).useRemainder(net.minecraft.item.Items.GLASS_BOTTLE));
     }
 
     @Override
