@@ -18,9 +18,9 @@ public final class BwtCoffeeItems {
     public static final Item ROASTED_BEANS = register("roasted_beans", Item::new, new Item.Settings());
     public static final Item GROUND_COFFEE = register("ground_coffee", Item::new, new Item.Settings());
     public static final Item PAPER_CUP = register("paper_cup", Item::new, new Item.Settings());
-    public static final Item BWT_ESPRESSO = register("bwt_espresso", Item::new, new Item.Settings().maxCount(16));
-    public static final Item BWT_LATTE = register("bwt_latte", Item::new, new Item.Settings().maxCount(16));
-    public static final Item BWT_MOCHA = register("bwt_mocha", Item::new, new Item.Settings().maxCount(16));
+    public static final Item BWT_ESPRESSO = register("bwt_espresso", DrinkItem::new, new Item.Settings());
+    public static final Item BWT_LATTE = register("bwt_latte", DrinkItem::new, new Item.Settings());
+    public static final Item BWT_MOCHA = register("bwt_mocha", DrinkItem::new, new Item.Settings());
     public static final Block ESPRESSO_MACHINE = registerBlock("espresso_machine");
     public static final Block COFFEE_GRINDER = Registry.register(Registries.BLOCK, RegistryKey.of(RegistryKeys.BLOCK, Identifier.of(BwtCoffeeTycoon.MOD_ID, "coffee_grinder")), new CoffeeGrinderBlock(Block.Settings.create().strength(2.0f).registryKey(RegistryKey.of(RegistryKeys.BLOCK, Identifier.of(BwtCoffeeTycoon.MOD_ID, "coffee_grinder")))));
     public static final Item COFFEE_GRINDER_ITEM = Registry.register(Registries.ITEM, RegistryKey.of(RegistryKeys.ITEM, Identifier.of(BwtCoffeeTycoon.MOD_ID, "coffee_grinder")), new BlockItem(COFFEE_GRINDER, new Item.Settings().registryKey(RegistryKey.of(RegistryKeys.ITEM, Identifier.of(BwtCoffeeTycoon.MOD_ID, "coffee_grinder")))));
