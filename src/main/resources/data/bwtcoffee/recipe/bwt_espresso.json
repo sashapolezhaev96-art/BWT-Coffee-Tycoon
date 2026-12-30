@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "bwtcoffee:roasted_beans"
+    },
+    {
+      "item": "bwtcoffee:paper_cup"
+    }
+  ],
+  "result": {
+    "id": "bwtcoffee:bwt_espresso",
+    "count": 1
+  }
+}
