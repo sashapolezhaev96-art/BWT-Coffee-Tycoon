@@ -7,5 +7,7 @@
   "item.bwtcoffee.bwt_latte": "Латте BWT",
   "item.bwtcoffee.bwt_mocha": "Мокка BWT",
   "block.bwtcoffee.espresso_machine": "Кофемашина BWT",
-  "block.bwtcoffee.coffee_grinder": "Кофемолка BWT"
+  "block.bwtcoffee.coffee_grinder": "Кофемолка BWT",
+  "item.bwtcoffee.espresso_machine": "Кофемашина BWT",
+  "item.bwtcoffee.coffee_grinder": "Кофемолка BWT"
 }
