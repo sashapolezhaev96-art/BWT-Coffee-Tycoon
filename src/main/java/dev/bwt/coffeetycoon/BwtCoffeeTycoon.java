@@ -17,7 +17,7 @@ public final class BwtCoffeeTycoon implements ModInitializer {
 
 
     private static void handleMachineAction(ServerPlayerEntity player, net.minecraft.util.math.BlockPos pos, int action) {
-        if (player.squaredDistanceTo(net.minecraft.util.math.Vec3d.ofCenter(pos)) > 36.0 || !player.getServerWorld().getBlockState(pos).isOf(BwtCoffeeItems.ESPRESSO_MACHINE)) return;
+        if (player.squaredDistanceTo(net.minecraft.util.math.Vec3d.ofCenter(pos)) > 36.0 || !player.getEntityWorld().getBlockState(pos).isOf(BwtCoffeeItems.ESPRESSO_MACHINE)) return;
         if (action < 0 || action > 10) return;
         if (!has(player, BwtCoffeeItems.GROUND_COFFEE) || !has(player, BwtCoffeeItems.PAPER_CUP)) {
             player.sendMessage(Text.literal("§6BWT COFFEE §7| Нужны молотый кофе и стаканчик."), true);
