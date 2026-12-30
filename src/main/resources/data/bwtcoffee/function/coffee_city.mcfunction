@@ -2,8 +2,13 @@
 # Run: /function bwtcoffee:coffee_city
 # Builds a compact town block around the command execution position.
 
-# Clear and level the central build area
-fill ~-32 ~-1 ~-32 ~32 ~18 ~32 air
+# Clear the full 65x65 city footprint in safe /fill-sized vertical slices.
+# Each clear command stays below Minecraft's 32768-block fill limit.
+fill ~-32 ~1 ~-32 ~32 ~7 ~32 air
+fill ~-32 ~8 ~-32 ~32 ~14 ~32 air
+fill ~-32 ~15 ~-32 ~32 ~21 ~32 air
+fill ~-32 ~22 ~-32 ~32 ~28 ~32 air
+fill ~-32 ~29 ~-32 ~32 ~35 ~32 air
 fill ~-32 ~-1 ~-32 ~32 ~-1 ~32 stone_bricks
 fill ~-32 ~ ~-32 ~32 ~ ~32 smooth_stone
 
