@@ -4,5 +4,6 @@
   "item.bwtcoffee.paper_cup": "Стаканчик BWT",
   "item.bwtcoffee.bwt_espresso": "Эспрессо BWT",
   "item.bwtcoffee.bwt_latte": "Латте BWT",
-  "item.bwtcoffee.bwt_mocha": "Мокка BWT"
+  "item.bwtcoffee.bwt_mocha": "Мокка BWT",
+  "block.bwtcoffee.espresso_machine": "Кофемашина BWT"
 }
