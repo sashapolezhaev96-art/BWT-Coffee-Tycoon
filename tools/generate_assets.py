@@ -16,6 +16,10 @@ def texture(name, base, accent, dark):
             else: c=base
             if name=="bwt_cup" and (5<=x<=10 and 3<=y<=12): c=(245,239,222,255) if y<11 else (30,25,22,255)
             if name=="espresso" and y<5: c=(196,119,57,255)
+            if name=="espresso_machine":
+                if y in (2,3,12,13) or x in (2,3,12,13): c=(30,28,27,255)
+                if 5<=x<=10 and 5<=y<=9: c=(194,143,72,255)
+                if y==11 and 6<=x<=9: c=(220,190,135,255)
             p.append(c)
     png(f"{ROOT}/textures/item/{name}.png",p)
 texture("coffee_beans",(91,53,29,255),(145,92,49,255),(52,30,19,255))
@@ -24,6 +28,7 @@ texture("bwt_cup",(30,30,32,255),(212,171,91,255),(12,12,13,255))
 texture("espresso",(91,48,25,255),(226,174,105,255),(44,24,16,255))
 texture("latte",(204,174,130,255),(245,228,194,255),(115,77,49,255))
 texture("mocha",(91,49,34,255),(177,111,72,255),(45,27,22,255))
+texture("espresso_machine",(49,45,42,255),(212,171,91,255),(20,19,18,255))
 def model(name, tex, elements, display=None):
     obj={"parent":"minecraft:item/generated","textures":{"layer0":f"bwtcoffee:item/{tex}"},"elements":elements}
     if display: obj["display"]=display
