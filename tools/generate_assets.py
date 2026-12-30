@@ -1,153 +1,259 @@
 #!/usr/bin/env python3
-"""Generate BWT Coffee Tycoon textures, item definitions and custom block geometry."""
-import json, os, struct, zlib
+"""Generate higher-resolution BWT Coffee Tycoon textures and detailed block models."""
+import json, os, struct, zlib, math
 
 ROOT = "src/main/resources/assets/bwtcoffee"
+SIZE = 64
+TRANSPARENT = (0, 0, 0, 0)
 
-def write_png(path, pixels, w=16, h=16):
-    raw = b"".join(b"\0" + bytes(sum((list(px) for px in pixels[y*w:(y+1)*w]), [])) for y in range(h))
-    def chunk(kind, data):
-        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff)
-    data = b"\x89PNG\r\n\x1a\n"
-    data += chunk(b"IHDR", struct.pack(">2I5B", w, h, 8, 6, 0, 0, 0))
-    data += chunk(b"IDAT", zlib.compress(raw))
-    data += chunk(b"IEND", b"")
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "wb") as f:
-        f.write(data)
+def canvas(size=SIZE, color=TRANSPARENT):
+    return [color for _ in range(size * size)]
 
-def pixel_texture(name, base, light, dark, accent=None):
-    accent = accent or light
-    pixels = []
-    for y in range(16):
-        for x in range(16):
-            if (x * 3 + y * 5) % 17 == 0:
-                color = light
-            elif y >= 13:
-                color = dark
-            elif (x + y) % 11 == 0:
-                color = accent
+def put(p, x, y, color, size=SIZE):
+    if 0 <= x < size and 0 <= y < size:
+        p[y * size + x] = color
+
+def rect(p, x1, y1, x2, y2, color, size=SIZE):
+    for y in range(max(0, y1), min(size, y2)):
+        for x in range(max(0, x1), min(size, x2)):
+            put(p, x, y, color, size)
+
+def line(p, x1, y1, x2, y2, color, width=1, size=SIZE):
+    dx, dy = abs(x2-x1), abs(y2-y1)
+    sx, sy = (1 if x1<x2 else -1), (1 if y1<y2 else -1)
+    err = dx-dy
+    while True:
+        rect(p, x1-width//2, y1-width//2, x1+(width+1)//2, y1+(width+1)//2, color, size)
+        if x1 == x2 and y1 == y2: break
+        e2 = 2*err
+        if e2 > -dy: err -= dy; x1 += sx
+        if e2 < dx: err += dx; y1 += sy
+
+def ellipse(p, cx, cy, rx, ry, color, size=SIZE):
+    for y in range(max(0, cy-ry), min(size, cy+ry+1)):
+        for x in range(max(0, cx-rx), min(size, cx+rx+1)):
+            if ((x-cx)/max(rx,1))**2 + ((y-cy)/max(ry,1))**2 <= 1:
+                put(p, x, y, color, size)
+
+def polygon(p, pts, color, size=SIZE):
+    ymin=max(0,min(y for _,y in pts)); ymax=min(size-1,max(y for _,y in pts))
+    for y in range(ymin,ymax+1):
+        xs=[]
+        for i in range(len(pts)):
+            x1,y1=pts[i]; x2,y2=pts[(i+1)%len(pts)]
+            if y1==y2: continue
+            if min(y1,y2)<=y<max(y1,y2):
+                xs.append(int(x1+(y-y1)*(x2-x1)/(y2-y1)))
+        if xs:
+            for x in range(max(0,min(xs)),min(size,max(xs)+1)): put(p,x,y,color,size)
+
+def write_png(path, pixels, w=SIZE, h=SIZE):
+    raw=b"".join(b"\0"+bytes(sum((list(px) for px in pixels[y*w:(y+1)*w]),[])) for y in range(h))
+    def chunk(kind,data):
+        return struct.pack(">I",len(data))+kind+data+struct.pack(">I",zlib.crc32(kind+data)&0xffffffff)
+    data=b"\x89PNG\r\n\x1a\n"
+    data+=chunk(b"IHDR",struct.pack(">2I5B",w,h,8,6,0,0,0))
+    data+=chunk(b"IDAT",zlib.compress(raw,9))+chunk(b"IEND",b"")
+    os.makedirs(os.path.dirname(path),exist_ok=True)
+    with open(path,"wb") as f: f.write(data)
+
+def save_item(name,p):
+    write_png(f"{ROOT}/textures/item/{name}.png",p)
+
+# 64x64 hand-detailed product illustrations: clean silhouettes, shading, labels and highlights.
+def beans_icon(roasted=False):
+    p=canvas()
+    beans=[(17,18),(34,14),(46,27),(24,34),(42,45),(12,48),(31,55),(53,53),(10,29)]
+    for i,(x,y) in enumerate(beans):
+        c=(57,31,20,255) if roasted else (112,69,37,255)
+        hi=(151,91,48,255) if roasted else (190,133,72,255)
+        ellipse(p,x+1,y+2,7,5,(20,13,10,255))
+        ellipse(p,x,y,7,5,c)
+        ellipse(p,x-2,y-2,3,2,hi)
+        line(p,x-3,y-2,x+3,y+2,(27,17,13,255),2)
+    return p
+
+def cup_icon(drink):
+    p=canvas()
+    # soft cast shadow, tapered paper cup, rim and sleeve
+    ellipse(p,32,55,20,4,(18,15,13,90))
+    polygon(p,[(13,13),(51,13),(46,55),(19,55)],(30,27,25,255))
+    polygon(p,[(16,16),(48,16),(43,52),(22,52)],(235,228,211,255))
+    polygon(p,[(18,18),(27,18),(24,49),(21,49)],(255,249,235,255))
+    rect(p,14,11,50,16,(248,244,232,255))
+    rect(p,15,10,49,13,(185,148,91,255))
+    if drink=="paper_cup":
+        rect(p,20,30,44,43,(42,39,36,255))
+        # gold BWT-style monogram mark
+        for x in (24,30,36):
+            rect(p,x,33,x+2,40,(218,177,99,255))
+        rect(p,23,44,41,46,(180,137,68,255))
+    else:
+        # transparent glass with drink body and distinct crema / milk layers
+        rect(p,20,18,44,50,(80,54,39,255) if drink=="espresso" else (196,143,89,255) if drink=="mocha" else (194,151,105,255))
+        if drink=="espresso":
+            rect(p,20,19,44,24,(225,174,94,255))
+            rect(p,22,25,42,47,(71,36,22,255))
+            rect(p,23,20,40,22,(245,207,137,255))
+        elif drink=="latte":
+            rect(p,21,19,43,27,(246,232,205,255))
+            rect(p,21,28,43,47,(202,157,111,255))
+            ellipse(p,32,23,7,3,(255,247,224,255))
+            line(p,27,23,37,23,(183,130,82,255),2)
+        else:
+            rect(p,21,19,43,26,(241,218,180,255))
+            rect(p,21,27,43,45,(106,57,38,255))
+            rect(p,22,45,42,49,(190,121,76,255))
+            ellipse(p,32,22,8,3,(255,240,211,255))
+        # glass edge highlights
+        line(p,20,18,22,49,(255,255,255,220),2)
+        line(p,43,19,42,48,(255,244,222,170),1)
+    return p
+
+def grounds_icon():
+    p=canvas()
+    ellipse(p,32,39,24,13,(31,22,17,255))
+    ellipse(p,32,36,23,12,(81,49,30,255))
+    for i in range(110):
+        x=(i*37+11)%48+8; y=(i*19+13)%22+25
+        put(p,x,y,((132+i%4*8),(82+i%3*7),(47+i%5*4),255))
+    ellipse(p,31,17,22,7,(48,40,34,255))
+    ellipse(p,31,16,20,5,(101,67,44,255))
+    return p
+
+def make_items():
+    save_item("coffee_beans",beans_icon(False))
+    save_item("roasted_beans",beans_icon(True))
+    save_item("ground_coffee",grounds_icon())
+    save_item("bwt_cup",cup_icon("paper_cup"))
+    save_item("espresso",cup_icon("espresso"))
+    save_item("latte",cup_icon("latte"))
+    save_item("mocha",cup_icon("mocha"))
+
+def material_texture(kind):
+    p=canvas(color=(0,0,0,255))
+    for y in range(SIZE):
+        for x in range(SIZE):
+            grain=((x*17+y*7+(x*y)%19)%13)-6
+            if kind=="steel":
+                v=max(0,min(255,144+grain+(4 if y%8==0 else 0)))
+                c=(v,v+2 if v<253 else v,v+4 if v<251 else v,255)
+            elif kind=="black":
+                v=max(0,min(255,39+grain))
+                c=(v,v,v+2,255)
+            elif kind=="gold":
+                v=max(0,min(255,174+grain*2))
+                c=(v,min(255,v-22),max(0,v-75),255)
+            elif kind=="screen":
+                c=(8,31+(x+y)%8,29+(x*2+y)%12,255)
+            elif kind=="glass":
+                c=(91,120,112,150 if (x+y)%5 else 185)
+            elif kind=="rubber":
+                v=30+((x*3+y*5)%9)
+                c=(v,v,v,255)
             else:
-                color = base
-            pixels.append(color)
-    write_png(f"{ROOT}/textures/item/{name}.png", pixels)
+                c=(110,70,43,255)
+            put(p,x,y,c)
+    # fine horizontal brushed grain and subtle panel seams
+    if kind=="steel":
+        for y in range(2,SIZE,5): line(p,1,y,62,y,(184,188,189,255),1)
+        for y in (0,63): line(p,0,y,63,y,(87,92,94,255),2)
+    if kind=="black":
+        for y in range(4,SIZE,12): line(p,3,y,60,y,(53,53,52,255),1)
+    if kind=="gold":
+        line(p,2,3,61,3,(238,205,133,255),2)
+        line(p,2,60,61,60,(116,76,31,255),2)
+    if kind=="screen":
+        rect(p,5,7,59,57,(7,24,24,255))
+        rect(p,8,10,56,53,(17,75,67,255))
+        line(p,12,16,48,16,(99,204,174,255),2)
+        line(p,12,22,35,22,(54,145,128,255),2)
+        ellipse(p,46,39,5,5,(81,202,166,255))
+    if kind=="glass":
+        for x in (4,8,55,59): line(p,x,2,x,61,(201,221,210,210),2)
+    return p
 
-def solid_texture(path, base, light, dark, pattern="plain"):
-    pixels = []
-    for y in range(16):
-        for x in range(16):
-            if pattern == "screen" and 3 <= x <= 12 and 3 <= y <= 11:
-                c = (42, 105, 94, 255) if (x+y) % 4 else (90, 177, 154, 255)
-            elif pattern == "metal" and (x+y) % 5 == 0:
-                c = light
-            elif pattern == "gold" and (x+y) % 7 == 0:
-                c = dark
-            elif y in (0, 15) or x in (0, 15):
-                c = dark
-            elif (x+y) % 9 == 0:
-                c = light
-            else:
-                c = base
-            pixels.append(c)
-    write_png(path, pixels)
+def save_block_texture(name,kind):
+    write_png(f"{ROOT}/textures/block/{name}.png",material_texture(kind))
 
-def save_json(path, obj):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(obj, f, indent=2)
-        f.write("\n")
+def save_json(path,obj):
+    os.makedirs(os.path.dirname(path),exist_ok=True)
+    with open(path,"w",encoding="utf-8") as f: json.dump(obj,f,indent=2); f.write("\n")
 
 def face(texture):
-    return {"texture": "#" + texture}
+    return {"texture":"#"+texture}
 
-def cuboid(start, end, texture, overrides=None):
-    faces = {side: face(texture) for side in ("north", "south", "east", "west", "up", "down")}
-    if overrides:
-        faces.update({side: face(tex) for side, tex in overrides.items()})
-    return {"from": start, "to": end, "faces": faces}
+def cuboid(start,end,texture,overrides=None):
+    faces={side:face(texture) for side in ("north","south","east","west","up","down")}
+    if overrides: faces.update({side:face(tex) for side,tex in overrides.items()})
+    return {"from":start,"to":end,"faces":faces}
 
-def item_model(name, texture, elements):
-    save_json(f"{ROOT}/models/item/{name}.json", {
-        "parent": "minecraft:item/generated",
-        "textures": {"layer0": f"bwtcoffee:item/{texture}"},
-        "elements": elements
+def item_model(name,texture):
+    # 1.21.11 item definition points to this generated, correctly textured sprite.
+    save_json(f"{ROOT}/models/item/{name}.json",{"parent":"minecraft:item/generated","textures":{"layer0":f"bwtcoffee:item/{texture}"}})
+
+def build_machine():
+    # A continuous full-footprint bottom plate is intentional: it prevents the floor
+    # from showing through gaps beneath the machine's legs and corners.
+    e=[
+      cuboid([0,0,0],[16,2,16],"steel"),
+      cuboid([1,2,2],[15,13,14],"black"),
+      cuboid([2,13,3],[14,15,13],"steel"),
+      cuboid([2,3,1],[14,5,2],"gold"),
+      cuboid([3,5,0],[13,12,1],"black"),
+      cuboid([4,8,0],[12,11,1],"screen"),
+      cuboid([13,8,2],[15,10,4],"gold"),
+      cuboid([5,2,1],[11,4,4],"steel"),
+      cuboid([6,4,0],[10,6,3],"gold"),
+      cuboid([4,0,3],[12,1,13],"rubber"),
+      cuboid([2,11,4],[14,13,12],"steel"),
+      cuboid([3,13,5],[13,15,11],"black"),
+      cuboid([5,15,5],[11,16,11],"steel")
+    ]
+    save_json(f"{ROOT}/models/block/espresso_machine.json",{
+      "ambientocclusion":True,
+      "textures":{"steel":"bwtcoffee:block/machine_steel","black":"bwtcoffee:block/machine_black",
+                  "gold":"bwtcoffee:block/machine_gold","screen":"bwtcoffee:block/machine_screen","rubber":"bwtcoffee:block/machine_rubber"},
+      "elements":e
     })
 
-# Small inventory icons with original BWT textures.
-pixel_texture("coffee_beans", (91,53,29,255), (164,108,58,255), (48,27,17,255))
-pixel_texture("roasted_beans", (49,27,19,255), (117,66,35,255), (23,14,10,255))
-pixel_texture("ground_coffee", (88,55,34,255), (151,103,63,255), (44,27,18,255))
-pixel_texture("bwt_cup", (238,231,214,255), (212,171,91,255), (32,29,27,255))
-pixel_texture("espresso", (91,48,25,255), (226,174,105,255), (44,24,16,255))
-pixel_texture("latte", (204,174,130,255), (245,228,194,255), (115,77,49,255))
-pixel_texture("mocha", (91,49,34,255), (177,111,72,255), (45,27,22,255))
-
-# Item models: compact cup silhouettes and ingredient meshes.
-item_model("coffee_beans", "coffee_beans", [cuboid([4,3,5], [12,9,11], "layer0")])
-item_model("roasted_beans", "roasted_beans", [cuboid([4,3,5], [12,9,11], "layer0")])
-item_model("ground_coffee", "ground_coffee", [cuboid([3,2,4], [13,7,12], "layer0")])
-for name, tex in (("paper_cup","bwt_cup"), ("bwt_espresso","espresso"), ("bwt_latte","latte"), ("bwt_mocha","mocha")):
-    item_model(name, tex, [
-        cuboid([4,1,4], [12,11,12], "layer0"),
-        cuboid([3,10,3], [13,12,13], "layer0")
-    ])
-
-# Separate block textures for detailed machines.
-solid_texture(f"{ROOT}/textures/block/machine_body.png", (48,45,43,255), (91,87,82,255), (22,21,20,255), "metal")
-solid_texture(f"{ROOT}/textures/block/machine_gold.png", (190,145,67,255), (238,204,125,255), (105,72,29,255), "gold")
-solid_texture(f"{ROOT}/textures/block/machine_screen.png", (25,55,51,255), (90,177,154,255), (9,25,23,255), "screen")
-solid_texture(f"{ROOT}/textures/block/grinder_body.png", (57,54,51,255), (110,105,98,255), (24,23,22,255), "metal")
-solid_texture(f"{ROOT}/textures/block/grinder_hopper.png", (87,72,55,255), (174,145,103,255), (37,31,25,255), "metal")
-
-# Espresso machine: body, raised top, control display, buttons, group head, drip tray and feet.
-machine_elements = [
-    cuboid([1,1,2], [15,12,14], "body"),
-    cuboid([2,12,3], [14,15,13], "body"),
-    cuboid([4,8,1], [11,11,2], "screen"),
-    cuboid([12,8,2], [14,10,3], "gold"),
-    cuboid([7,5,0], [9,8,4], "gold"),
-    cuboid([3,0,0], [13,2,5], "gold"),
-    cuboid([2,0,3], [4,1,13], "body"),
-    cuboid([12,0,3], [14,1,13], "body"),
-    cuboid([6,3,1], [10,4,3], "gold")
-]
-save_json(f"{ROOT}/models/block/espresso_machine.json", {
-    "textures": {
-        "body": "bwtcoffee:block/machine_body",
-        "gold": "bwtcoffee:block/machine_gold",
-        "screen": "bwtcoffee:block/machine_screen"
-    },
-    "elements": machine_elements
-})
-
-# Grinder: wide base, metal collar, bean hopper, front switch and grounds tray.
-grinder_elements = [
-    cuboid([2,0,2], [14,8,14], "body"),
-    cuboid([3,8,3], [13,10,13], "body"),
-    cuboid([5,10,5], [11,15,11], "hopper"),
-    cuboid([7,9,1], [9,11,3], "gold"),
-    cuboid([4,0,0], [12,2,4], "gold"),
-    cuboid([6,6,1], [10,7,2], "gold")
-]
-save_json(f"{ROOT}/models/block/coffee_grinder.json", {
-    "textures": {
-        "body": "bwtcoffee:block/grinder_body",
-        "hopper": "bwtcoffee:block/grinder_hopper",
-        "gold": "bwtcoffee:block/machine_gold"
-    },
-    "elements": grinder_elements
-})
-
-# Block items reuse their placed 3D geometry.
-save_json(f"{ROOT}/models/item/espresso_machine.json", {"parent": "bwtcoffee:block/espresso_machine"})
-save_json(f"{ROOT}/models/item/coffee_grinder.json", {"parent": "bwtcoffee:block/coffee_grinder"})
-
-# 1.21.11 item model definitions are required in assets/<namespace>/items/.
-for item in ("coffee_beans", "roasted_beans", "ground_coffee", "paper_cup",
-             "bwt_espresso", "bwt_latte", "bwt_mocha",
-             "espresso_machine", "coffee_grinder"):
-    save_json(f"{ROOT}/items/{item}.json", {
-        "model": {"type": "minecraft:model", "model": f"bwtcoffee:item/{item}"}
+def build_grinder():
+    # Full base plate seals the bottom face; the transparent hopper sits on a metal collar.
+    e=[
+      cuboid([0,0,0],[16,2,16],"steel"),
+      cuboid([2,2,2],[14,9,14],"black"),
+      cuboid([3,9,3],[13,11,13],"steel"),
+      cuboid([5,11,5],[11,15,11],"glass"),
+      cuboid([6,15,6],[10,16,10],"gold"),
+      cuboid([6,7,0],[10,9,2],"gold"),
+      cuboid([4,2,1],[12,3,5],"steel"),
+      cuboid([3,1,3],[13,2,13],"rubber"),
+      cuboid([2,8,4],[14,9,12],"gold"),
+      cuboid([7,5,0],[9,7,1],"screen")
+    ]
+    save_json(f"{ROOT}/models/block/coffee_grinder.json",{
+      "ambientocclusion":True,
+      "textures":{"steel":"bwtcoffee:block/grinder_steel","black":"bwtcoffee:block/grinder_black",
+                  "gold":"bwtcoffee:block/machine_gold","screen":"bwtcoffee:block/machine_screen",
+                  "glass":"bwtcoffee:block/grinder_glass","rubber":"bwtcoffee:block/machine_rubber"},
+      "elements":e
     })
 
-print("Generated BWT item definitions, inventory textures and detailed machine models.")
+def main():
+    make_items()
+    for name,kind in (("machine_steel","steel"),("machine_black","black"),("machine_gold","gold"),
+                      ("machine_screen","screen"),("machine_rubber","rubber"),
+                      ("grinder_steel","steel"),("grinder_black","black"),("grinder_glass","glass")):
+        save_block_texture(name,kind)
+    build_machine(); build_grinder()
+    for name,tex in (("coffee_beans","coffee_beans"),("roasted_beans","roasted_beans"),
+                     ("ground_coffee","ground_coffee"),("paper_cup","bwt_cup"),
+                     ("bwt_espresso","espresso"),("bwt_latte","latte"),("bwt_mocha","mocha")):
+        item_model(name,tex)
+    for name in ("espresso_machine","coffee_grinder"):
+        save_json(f"{ROOT}/models/item/{name}.json",{"parent":f"bwtcoffee:block/{name}"})
+    for name in ("coffee_beans","roasted_beans","ground_coffee","paper_cup","bwt_espresso","bwt_latte","bwt_mocha","espresso_machine","coffee_grinder"):
+        save_json(f"{ROOT}/items/{name}.json",{"model":{"type":"minecraft:model","model":f"bwtcoffee:item/{name}"}})
+    print("Generated 64x64 illustrated BWT textures and sealed-base 3D machine models.")
+
+if __name__=="__main__": main()
