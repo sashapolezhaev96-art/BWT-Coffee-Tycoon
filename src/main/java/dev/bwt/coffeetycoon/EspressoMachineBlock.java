@@ -17,7 +17,7 @@ public final class EspressoMachineBlock extends Block {
     }
 
     @Override
-    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
+    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (world.isClient()) return ActionResult.SUCCESS;
 
         if (!hasItem(player, BwtCoffeeItems.ROASTED_BEANS) || !hasItem(player, BwtCoffeeItems.PAPER_CUP)) {
