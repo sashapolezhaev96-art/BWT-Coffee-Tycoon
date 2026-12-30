@@ -16,7 +16,8 @@ public final class BwtCoffeeTycoon implements ModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 
-    private static void handleMachineAction(ServerPlayerEntity player, int action) {
+    private static void handleMachineAction(ServerPlayerEntity player, net.minecraft.util.math.BlockPos pos, int action) {
+        if (player.squaredDistanceTo(net.minecraft.util.math.Vec3d.ofCenter(pos)) > 36.0 || !player.getWorld().getBlockState(pos).isOf(BwtCoffeeItems.ESPRESSO_MACHINE)) return;
         if (action < 0 || action > 10) return;
         if (!has(player, BwtCoffeeItems.GROUND_COFFEE) || !has(player, BwtCoffeeItems.PAPER_CUP)) {
             player.sendMessage(Text.literal("§6BWT COFFEE §7| Нужны молотый кофе и стаканчик."), true);
@@ -56,7 +57,7 @@ public final class BwtCoffeeTycoon implements ModInitializer {
         PayloadTypeRegistry.playS2C().register(MachinePayloads.OpenMachineS2C.ID, MachinePayloads.OpenMachineS2C.CODEC);
         PayloadTypeRegistry.playC2S().register(MachinePayloads.MachineActionC2S.ID, MachinePayloads.MachineActionC2S.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(MachinePayloads.MachineActionC2S.ID, (payload, context) ->
-                handleMachineAction(context.player(), payload.action()));
+                handleMachineAction(context.player(), payload.pos(), payload.action()));
 
         LOGGER.info("BWT COFFEE TYCOON is starting. Welcome to Coffee City!");
     }
