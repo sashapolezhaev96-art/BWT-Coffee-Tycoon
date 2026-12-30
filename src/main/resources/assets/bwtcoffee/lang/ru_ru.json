@@ -2,5 +2,7 @@
   "item.bwtcoffee.coffee_beans": "Кофейные зёрна BWT",
   "item.bwtcoffee.roasted_beans": "Обжаренные кофейные зёрна BWT",
   "item.bwtcoffee.paper_cup": "Стаканчик BWT",
-  "item.bwtcoffee.bwt_espresso": "Эспрессо BWT"
+  "item.bwtcoffee.bwt_espresso": "Эспрессо BWT",
+  "item.bwtcoffee.bwt_latte": "Латте BWT",
+  "item.bwtcoffee.bwt_mocha": "Мокка BWT"
 }
