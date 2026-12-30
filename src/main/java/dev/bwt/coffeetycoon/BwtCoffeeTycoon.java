@@ -15,6 +15,7 @@ public final class BwtCoffeeTycoon implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTED.register(BwtCoffeeSaveManager::load);
         ServerLifecycleEvents.SERVER_STOPPING.register(BwtCoffeeSaveManager::save);
         ServerTickEvents.END_SERVER_TICK.register(BwtCoffeeSaveManager::tick);
+        BwtCoffeeItems.initialize();
 
         LOGGER.info("BWT COFFEE TYCOON is starting. Welcome to Coffee City!");
     }
