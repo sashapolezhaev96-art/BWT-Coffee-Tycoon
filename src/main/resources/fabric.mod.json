@@ -4,7 +4,9 @@
   "version": "${version}",
   "name": "BWT Coffee Tycoon",
   "description": "Build your own coffee business in Coffee City.",
-  "authors": ["BWT"],
+  "authors": [
+    "BWT"
+  ],
   "contact": {
     "sources": "https://github.com/sashapolezhaev96-art/BWT-Coffee-Tycoon"
   },
@@ -13,6 +15,9 @@
   "entrypoints": {
     "main": [
       "dev.bwt.coffeetycoon.BwtCoffeeTycoon"
+    ],
+    "client": [
+      "dev.bwt.coffeetycoon.client.BwtCoffeeClient"
     ]
   },
   "depends": {
