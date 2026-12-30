@@ -2,5 +2,12 @@
   "item.bwtcoffee.coffee_beans": "Green Coffee Beans",
   "item.bwtcoffee.roasted_beans": "Roasted Coffee Beans",
   "item.bwtcoffee.paper_cup": "BWT Paper Cup",
-  "item.bwtcoffee.bwt_espresso": "BWT Espresso"
+  "item.bwtcoffee.bwt_espresso": "BWT Espresso",
+  "item.bwtcoffee.ground_coffee": "BWT Ground Coffee",
+  "item.bwtcoffee.espresso_machine": "BWT Espresso Machine",
+  "item.bwtcoffee.coffee_grinder": "BWT Coffee Grinder",
+  "block.bwtcoffee.espresso_machine": "BWT Espresso Machine",
+  "block.bwtcoffee.coffee_grinder": "BWT Coffee Grinder",
+  "item.bwtcoffee.bwt_latte": "BWT Latte",
+  "item.bwtcoffee.bwt_mocha": "BWT Mocha"
 }
