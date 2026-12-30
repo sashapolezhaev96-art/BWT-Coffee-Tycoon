@@ -25,7 +25,7 @@ public final class EspressoMachineBlock extends Block {
             return ActionResult.SUCCESS;
         }
 
-        removeOne(player, BwtCoffeeItems.ROASTED_BEANS);
+        removeOne(player, BwtCoffeeItems.GROUND_COFFEE);
         removeOne(player, BwtCoffeeItems.PAPER_CUP);
         ItemStack espresso = new ItemStack(BwtCoffeeItems.BWT_ESPRESSO);
         if (!player.getInventory().insertStack(espresso)) {
