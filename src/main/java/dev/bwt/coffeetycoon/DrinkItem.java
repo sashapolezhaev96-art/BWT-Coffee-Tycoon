@@ -11,21 +11,22 @@ import net.minecraft.util.Hand;
 import net.minecraft.world.World;
 
 public final class DrinkItem extends Item {
-    public DrinkItem(Settings settings) { super(settings.maxCount(16)); }
+    public DrinkItem(Settings settings) {
+        super(settings.maxCount(16).useRemainder(new ItemStack(net.minecraft.item.Items.GLASS_BOTTLE)));
+    }
 
     @Override
     public ActionResult use(World world, PlayerEntity user, Hand hand) {
-        if (!user.canConsume(false)) return ActionResult.FAIL;
+        // Coffee is a drink, not food: allow drinking even when the hunger bar is full.
         return ItemUsage.consumeHeldItem(world, user, hand);
     }
 
     @Override
     public ItemStack finishUsing(ItemStack stack, World world, LivingEntity user) {
         if (user instanceof PlayerEntity player) {
-            player.getHungerManager().add(3, 0.35f);
             player.playSound(SoundEvents.ENTITY_GENERIC_DRINK.value(), 0.6f, 1.0f);
+            player.getHungerManager().add(1, 0.1f);
         }
-        stack.decrement(1);
-        return stack;
+        return super.finishUsing(stack, world, user);
     }
 }
