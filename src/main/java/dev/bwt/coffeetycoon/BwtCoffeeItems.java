@@ -16,6 +16,8 @@ public final class BwtCoffeeItems {
     public static final Item ROASTED_BEANS = register("roasted_beans", Item::new, new Item.Settings());
     public static final Item PAPER_CUP = register("paper_cup", Item::new, new Item.Settings());
     public static final Item BWT_ESPRESSO = register("bwt_espresso", Item::new, new Item.Settings().maxCount(16));
+    public static final Item BWT_LATTE = register("bwt_latte", Item::new, new Item.Settings().maxCount(16));
+    public static final Item BWT_MOCHA = register("bwt_mocha", Item::new, new Item.Settings().maxCount(16));
 
     private BwtCoffeeItems() {}
 
@@ -31,6 +33,8 @@ public final class BwtCoffeeItems {
             entries.add(ROASTED_BEANS);
             entries.add(PAPER_CUP);
             entries.add(BWT_ESPRESSO);
+            entries.add(BWT_LATTE);
+            entries.add(BWT_MOCHA);
         });
     }
 }
