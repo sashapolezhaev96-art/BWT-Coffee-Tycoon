@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "bwtcoffee:block/espresso_machine"
+  }
+}
