@@ -3,7 +3,7 @@ package dev.bwt.coffeetycoon;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.WorldSavePath;
+import net.minecraft.util.WorldSavePath;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
