@@ -22,6 +22,7 @@ def texture(name, base, accent, dark):
                 if y==11 and 6<=x<=9: c=(220,190,135,255)
             p.append(c)
     png(f"{ROOT}/textures/item/{name}.png",p)
+    if name=="espresso_machine": png(f"{ROOT}/textures/block/{name}.png",p)
 texture("coffee_beans",(91,53,29,255),(145,92,49,255),(52,30,19,255))
 texture("roasted_beans",(49,27,19,255),(105,59,32,255),(25,16,13,255))
 texture("bwt_cup",(30,30,32,255),(212,171,91,255),(12,12,13,255))
