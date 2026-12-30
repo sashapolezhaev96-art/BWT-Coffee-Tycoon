@@ -20,8 +20,8 @@ public final class EspressoMachineBlock extends Block {
     public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (world.isClient()) return ActionResult.SUCCESS;
 
-        if (!hasItem(player, BwtCoffeeItems.ROASTED_BEANS) || !hasItem(player, BwtCoffeeItems.PAPER_CUP)) {
-            player.sendMessage(Text.literal("§6BWT COFFEE §7| Нужны обжаренные зёрна и бумажный стаканчик."), true);
+        if (!hasItem(player, BwtCoffeeItems.GROUND_COFFEE) || !hasItem(player, BwtCoffeeItems.PAPER_CUP)) {
+            player.sendMessage(Text.literal("§6BWT COFFEE §7| Нужен молотый кофе и бумажный стаканчик."), true);
             return ActionResult.SUCCESS;
         }
 
