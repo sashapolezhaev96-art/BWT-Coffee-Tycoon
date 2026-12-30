@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "bwtcoffee:item/coffee_grinder"
+  }
+}
