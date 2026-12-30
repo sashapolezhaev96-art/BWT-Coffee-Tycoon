@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "bwtcoffee",
+  "version": "${version}",
+  "name": "BWT Coffee Tycoon",
+  "description": "Build your own coffee business in Coffee City.",
+  "authors": ["BWT"],
+  "contact": {
+    "sources": "https://github.com/sashapolezhaev96-art/BWT-Coffee-Tycoon"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.bwt.coffeetycoon.BwtCoffeeTycoon"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
