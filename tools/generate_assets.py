@@ -111,14 +111,24 @@ def cup_icon(drink):
     return p
 
 def grounds_icon():
+    # Premium sealed BWT pouch of freshly ground coffee, not a flat pile of pixels.
     p=canvas()
-    ellipse(p,32,39,24,13,(31,22,17,255))
-    ellipse(p,32,36,23,12,(81,49,30,255))
-    for i in range(110):
-        x=(i*37+11)%48+8; y=(i*19+13)%22+25
-        put(p,x,y,((132+i%4*8),(82+i%3*7),(47+i%5*4),255))
-    ellipse(p,31,17,22,7,(48,40,34,255))
-    ellipse(p,31,16,20,5,(101,67,44,255))
+    ellipse(p,32,55,22,4,(18,13,10,95))
+    polygon(p,[(13,13),(51,13),(55,50),(49,57),(15,57),(9,50)],(37,27,20,255))
+    polygon(p,[(16,16),(48,16),(51,48),(46,53),(18,53),(13,48)],(113,72,43,255))
+    polygon(p,[(18,18),(26,18),(23,49),(18,47)],(164,112,68,255))
+    rect(p,14,12,50,17,(38,30,24,255))
+    line(p,16,19,48,19,(205,166,105,255),2)
+    # Label panel and gold BWT seal.
+    polygon(p,[(18,25),(46,25),(45,45),(19,45)],(28,27,25,255))
+    rect(p,21,28,43,29,(211,174,105,255))
+    for x in (23,29,35):
+        rect(p,x,32,x+3,39,(224,188,119,255))
+    rect(p,22,42,42,43,(196,151,82,255))
+    # Small visible coffee grounds spilling from the opened top edge.
+    for i in range(16):
+        x=17+(i*11)%30; y=8+(i*7)%7
+        put(p,x,y,(75+i%3*12,43+i%4*7,25,255))
     return p
 
 def make_items():
@@ -193,22 +203,28 @@ def item_model(name,texture):
     save_json(f"{ROOT}/models/item/{name}.json",{"parent":"minecraft:item/generated","textures":{"layer0":f"bwtcoffee:item/{texture}"}})
 
 def build_machine():
-    # A continuous full-footprint bottom plate is intentional: it prevents the floor
-    # from showing through gaps beneath the machine's legs and corners.
+    # Compact commercial espresso machine: sealed plinth, body, raised brew head,
+    # dual group handles, drip tray, control panel and cup-warming top.
     e=[
-      cuboid([0,0,0],[16,2,16],"steel"),
-      cuboid([1,2,2],[15,13,14],"black"),
-      cuboid([2,13,3],[14,15,13],"steel"),
-      cuboid([2,3,1],[14,5,2],"gold"),
-      cuboid([3,5,0],[13,12,1],"black"),
-      cuboid([4,8,0],[12,11,1],"screen"),
-      cuboid([13,8,2],[15,10,4],"gold"),
-      cuboid([5,2,1],[11,4,4],"steel"),
-      cuboid([6,4,0],[10,6,3],"gold"),
-      cuboid([4,0,3],[12,1,13],"rubber"),
-      cuboid([2,11,4],[14,13,12],"steel"),
-      cuboid([3,13,5],[13,15,11],"black"),
-      cuboid([5,15,5],[11,16,11],"steel")
+      cuboid([0,0,0],[16,2,16],"rubber"),
+      cuboid([1,2,1],[15,13,15],"black"),
+      cuboid([2,3,2],[14,12,14],"steel"),
+      cuboid([2,3,0],[14,11,2],"black"),
+      cuboid([3,8,0],[13,11,1],"screen"),
+      cuboid([3,12,2],[13,14,14],"black"),
+      cuboid([2,14,3],[14,15,13],"steel"),
+      cuboid([4,15,4],[12,16,12],"rubber"),
+      cuboid([4,2,0],[12,3,3],"gold"),
+      cuboid([5,4,0],[11,6,2],"steel"),
+      cuboid([5,6,0],[7,8,2],"gold"),
+      cuboid([9,6,0],[11,8,2],"gold"),
+      cuboid([5,2,3],[11,4,5],"steel"),
+      cuboid([6,0,5],[10,1,13],"steel"),
+      cuboid([6,1,5],[10,4,7],"black"),
+      cuboid([7,4,5],[9,6,7],"gold"),
+      cuboid([3,1,12],[13,2,14],"steel"),
+      cuboid([1,2,5],[2,10,11],"rubber"),
+      cuboid([14,2,5],[15,10,11],"rubber")
     ]
     save_json(f"{ROOT}/models/block/espresso_machine.json",{
       "ambientocclusion":True,
@@ -218,18 +234,23 @@ def build_machine():
     })
 
 def build_grinder():
-    # Full base plate seals the bottom face; the transparent hopper sits on a metal collar.
+    # Redesigned burr grinder with wide sealed plinth, angled-looking stepped housing,
+    # transparent bean hopper, lid, front dial and grounds chute.
     e=[
-      cuboid([0,0,0],[16,2,16],"steel"),
-      cuboid([2,2,2],[14,9,14],"black"),
-      cuboid([3,9,3],[13,11,13],"steel"),
-      cuboid([5,11,5],[11,15,11],"glass"),
-      cuboid([6,15,6],[10,16,10],"gold"),
-      cuboid([6,7,0],[10,9,2],"gold"),
-      cuboid([4,2,1],[12,3,5],"steel"),
-      cuboid([3,1,3],[13,2,13],"rubber"),
+      cuboid([0,0,0],[16,2,16],"rubber"),
+      cuboid([1,2,2],[15,10,14],"black"),
+      cuboid([2,3,3],[14,9,13],"steel"),
+      cuboid([3,9,3],[13,11,13],"black"),
+      cuboid([4,11,4],[12,14,12],"glass"),
+      cuboid([5,14,5],[11,15,11],"glass"),
+      cuboid([4,15,4],[12,16,12],"black"),
+      cuboid([5,7,0],[11,9,2],"gold"),
+      cuboid([6,5,0],[10,7,1],"screen"),
+      cuboid([4,2,0],[12,3,3],"steel"),
+      cuboid([5,3,0],[11,5,2],"black"),
+      cuboid([3,1,3],[13,2,13],"steel"),
       cuboid([2,8,4],[14,9,12],"gold"),
-      cuboid([7,5,0],[9,7,1],"screen")
+      cuboid([6,2,13],[10,4,15],"black")
     ]
     save_json(f"{ROOT}/models/block/coffee_grinder.json",{
       "ambientocclusion":True,
@@ -254,6 +275,6 @@ def main():
         save_json(f"{ROOT}/models/item/{name}.json",{"parent":f"bwtcoffee:block/{name}"})
     for name in ("coffee_beans","roasted_beans","ground_coffee","paper_cup","bwt_espresso","bwt_latte","bwt_mocha","espresso_machine","coffee_grinder"):
         save_json(f"{ROOT}/items/{name}.json",{"model":{"type":"minecraft:model","model":f"bwtcoffee:item/{name}"}})
-    print("Generated 64x64 illustrated BWT textures and sealed-base 3D machine models.")
+    print("Generated redesigned BWT coffee pouch art and upgraded espresso equipment models.")
 
 if __name__=="__main__": main()
