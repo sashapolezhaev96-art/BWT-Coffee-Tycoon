@@ -28,6 +28,9 @@ jobs:
         with:
           gradle-version: "9.2.1"
 
+      - name: Generate original BWT item textures and 3D models
+        run: python3 tools/generate_assets.py
+
       - name: Build mod
         run: gradle build --no-daemon
 
